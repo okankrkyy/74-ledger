@@ -1,0 +1,35 @@
+# main dalına her push'ta siteyi Firebase Hosting'e yükler.
+# (Güvenlik kuralları Firebase Console'dan elle yapıştırılır, README'ye bak.)
+# FIREBASE_SERVICE_ACCOUNT ve FIREBASE_PROJECT_ID secret'ları eklenmeden
+# bu iş hiçbir şey yapmadan geçer (kırmızı çarpı vermez).
+name: Firebase'e yükle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      PROJE: ${{ secrets.FIREBASE_PROJECT_ID }}
+    steps:
+      - name: Ayarlar hazır mı?
+        run: |
+          if [ -z "$SA" ] || [ -z "$PROJE" ]; then
+            echo "Firebase secret'ları henüz eklenmemiş, yükleme atlandı. README'deki adımlara bak."
+          fi
+
+      - uses: actions/checkout@v4
+        if: env.SA != '' && env.PROJE != ''
+
+      - name: Siteyi yükle (Hosting)
+        if: env.SA != '' && env.PROJE != ''
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: live

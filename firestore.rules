@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// 74 LEDGER — GÜVENLİK KURALLARI
+// Bu kurallar Firebase sunucusunda çalışır. Uygulamanın kodu ne derse desin,
+// veritabanına sadece buradaki şartları sağlayan kişi dokunabilir.
+//
+// Akşam yapılacak: aşağıdaki e-postayı kendi Google e-postanla değiştir
+// (public/firebase-config.js içindeki IZINLI_EPOSTA ile aynı olsun).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function sahibiMi(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email == "BURAYA_EPOSTAN@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    // Her şey kullanicilar/{senin-uid}/... altında durur.
+    match /kullanicilar/{uid}/{belge=**} {
+      allow read, write: if sahibiMi(uid);
+    }
+
+    // Burada yazmayan her yer herkese KAPALI (varsayılan: hayır).
+  }
+}

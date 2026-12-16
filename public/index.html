@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>74 Ledger</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Firebase kütüphaneleri (internetten gelir) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <div id="denemeBandi" class="bant gizli">
+    Deneme modu: Firebase henüz bağlı değil, veriler sadece bu tarayıcıda duruyor.
+  </div>
+
+  <!-- Giriş ekranı -->
+  <section id="girisEkrani" class="gizli giris">
+    <h1><span class="logo">74.</span> ledger</h1>
+    <p>Sadece sahibine açık kişisel muhasebe.</p>
+    <button id="girisBtn" class="ana">Google ile giriş yap</button>
+  </section>
+
+  <!-- Uygulama -->
+  <div id="uygulama" class="gizli">
+    <header>
+      <h1><span class="logo">74.</span> ledger</h1>
+      <div class="sag">
+        <span id="kullaniciAd" class="soluk"></span>
+        <button id="cikisBtn" class="ince">Çıkış</button>
+      </div>
+    </header>
+
+    <nav>
+      <button data-sekme="ozet" class="aktif">Özet</button>
+      <button data-sekme="islemler">İşlemler</button>
+      <button data-sekme="hesaplar">Hesaplar</button>
+      <button data-sekme="kategoriler">Kategoriler</button>
+    </nav>
+
+    <main>
+      <!-- ÖZET -->
+      <section id="ozet" class="sekme">
+        <div class="filtre">
+          <label>Ay <input type="month" id="ozetAy" /></label>
+          <label>Proje
+            <select id="ozetProje"></select>
+          </label>
+        </div>
+        <div id="ozetKartlar" class="kartlar"></div>
+        <h2>Projelere göre bu ay</h2>
+        <div id="ozetProjeTablo"></div>
+        <h2>Giderler kategoriye göre</h2>
+        <div id="ozetKategoriTablo"></div>
+        <h2>Hesap bakiyeleri (bugün)</h2>
+        <div id="ozetBakiyeler"></div>
+      </section>
+
+      <!-- İŞLEMLER -->
+      <section id="islemler" class="sekme gizli">
+        <form id="islemForm" class="kutu">
+          <h2 id="islemFormBaslik">Yeni işlem</h2>
+          <div class="satir">
+            <label>Tür
+              <select id="iTur">
+                <option value="gider">Gider (para çıktı)</option>
+                <option value="gelir">Gelir (para girdi)</option>
+                <option value="transfer">Transfer (hesaplar arası)</option>
+              </select>
+            </label>
+            <label>Tutar
+              <input type="number" id="iTutar" step="0.01" min="0.01" inputmode="decimal" required />
+            </label>
+            <label>Tarih <input type="date" id="iTarih" required /></label>
+          </div>
+          <div class="satir">
+            <label><span id="iHesapEtiket">Hangi hesaptan</span>
+              <select id="iHesap" required></select>
+            </label>
+            <label id="iHedefKutu" class="gizli">Hangi hesaba
+              <select id="iHedefHesap"></select>
+            </label>
+            <label id="iKategoriKutu">Kategori
+              <select id="iKategori"></select>
+            </label>
+            <label>Proje
+              <input id="iProje" list="projeListesi" placeholder="ör. Bilge Mobil" />
+              <datalist id="projeListesi"></datalist>
+            </label>
+          </div>
+          <label>Açıklama <input id="iAciklama" placeholder="ör. Google Play geliştirici hesabı" /></label>
+          <div class="butonlar">
+            <button type="submit" class="ana" id="iKaydet">Kaydet</button>
+            <button type="button" class="ince gizli" id="iVazgec">Vazgeç</button>
+          </div>
+        </form>
+
+        <div class="filtre">
+          <label>Ay <input type="month" id="listeAy" /></label>
+          <label>Proje <select id="listeProje"></select></label>
+          <button id="csvBtn" class="ince">CSV indir (Excel)</button>
+        </div>
+        <div id="islemListesi"></div>
+      </section>
+
+      <!-- HESAPLAR -->
+      <section id="hesaplar" class="sekme gizli">
+        <form id="hesapForm" class="kutu">
+          <h2>Yeni hesap</h2>
+          <div class="satir">
+            <label>Ad <input id="hAd" placeholder="ör. Ziraat vadesiz" required /></label>
+            <label>Tür
+              <select id="hTur">
+                <option value="banka">Banka</option>
+                <option value="nakit">Nakit</option>
+                <option value="kredi">Kredi kartı</option>
+                <option value="diger">Diğer</option>
+              </select>
+            </label>
+            <label>Para birimi
+              <select id="hPara">
+                <option value="TRY">TL (₺)</option>
+                <option value="USD">Dolar ($)</option>
+              </select>
+            </label>
+            <label>Açılış bakiyesi
+              <input type="number" id="hAcilis" step="0.01" value="0" />
+            </label>
+          </div>
+          <button type="submit" class="ana">Hesap ekle</button>
+        </form>
+        <div id="hesapListesi"></div>
+      </section>
+
+      <!-- KATEGORİLER -->
+      <section id="kategoriler" class="sekme gizli">
+        <form id="kategoriForm" class="kutu">
+          <h2>Yeni kategori</h2>
+          <div class="satir">
+            <label>Ad <input id="kAd" required /></label>
+            <label>Tür
+              <select id="kTur">
+                <option value="gider">Gider</option>
+                <option value="gelir">Gelir</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="ana">Kategori ekle</button>
+        </form>
+        <div id="kategoriListesi"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
