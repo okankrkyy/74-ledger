@@ -63,5 +63,8 @@ td.sayi, th.sayi { text-align: right; white-space: nowrap; }
 tr:last-child td { border-bottom: none; }
 .bos { color: var(--soluk); padding: 12px 0; }
 .etiket { display: inline-block; background: #eef1f6; border-radius: 6px; padding: 1px 6px; font-size: 0.8em; color: var(--soluk); }
-.logo { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: #111; color: #fff; font-weight: 700; font-size: 0.8em; margin-right: 4px; }
+.marka { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -0.5px; }
+.logo { width: 36px; height: 36px; }
+.giris .marka { justify-content: center; }
+.giris .logo { width: 72px; height: 72px; }
 .giris h1 { font-size: 1.8em; }

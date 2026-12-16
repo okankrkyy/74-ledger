@@ -1,6 +1,8 @@
 # 74 Ledger
 
-Sadece senin girebildiğin, kişisel gelir-gider defteri. SevenFour ailesinin ilk iç aracı.
+<img src="public/icons/icon.svg" width="72" alt="74. logo">
+
+Sadece senin girebildiğin, kişisel gelir-gider defteri. SevenFour ailesinin ilk iç aracı. Logo: "defter sayfası" üstünde SevenFour'un "74." işareti (ikonlar `public/icons/` içinde; telefona "Ana ekrana ekle" yapınca bu ikon görünür).
 
 **Neler var?**
 - **İşlemler:** gelir, gider ve hesaplar arası transfer. Her kayıtta tutar, para birimi (TL / $), tarih, kategori, proje (ör. "Bilge Mobil") ve açıklama.
